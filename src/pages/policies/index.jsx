@@ -7,11 +7,12 @@ import Toggle from "@/components/typeToggle/TypeToggle";
 import Modal from "@/components/modal/ModalIndex";
 import InputAndLabel from "@/components/inputandlabel/InputAndLabelIndex";
 import parse from "html-react-parser";
-import { isRequired } from "@/utils/helpers";
+import { canEdit, isRequired } from "@/utils/helpers";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import { editorConfig } from "@/config/joditEditorConfig";
 import { getPolicy, updatePolicy } from "@/services/api/policyService";
 import PageHeader from "@/components/pageHeader/PageHeader";
+import { useCanEdit } from "@/hooks/usePermissions";
 
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 
@@ -29,6 +30,7 @@ function htmlHasText(html) {
 }
 
 export default function PoliciesPage() {
+  const canManagePolicies = useCanEdit("Policies");
   const [selectedOption, setSelectedOption] = useState("Terms & Conditions");
   const [mandatory, setMandatory] = useState(false);
   const [content, setContent] = useState({
@@ -133,7 +135,19 @@ export default function PoliciesPage() {
   };
 
   const handleUpdate = async () => {
+    if (!canEdit("Policies")) {
+      toast.error("You do not have permission to update policies.");
+      return;
+    }
+
     const description = previewContent || readDescription();
+    if (!htmlHasText(description)) {
+      toast.error('"Description" should not be empty', {
+        toastId: "empty-field-verification-error",
+      });
+      return;
+    }
+
     const field = policyField(selectedOption);
     const policyData = {
       userType: content.userType,
@@ -148,14 +162,17 @@ export default function PoliciesPage() {
     setIsUpdating(true);
     try {
       const result = await updatePolicy(policyData);
-      if (result?.status) {
-        draftRef.current[field] = description;
-        setContent((prevContent) => ({
-          ...prevContent,
-          [field]: description,
-        }));
-        setIsModalOpen(false);
+      // Only mutate local UI after a verified API success.
+      if (!result?.status) {
+        toast.error(result?.message || "Failed to update policy");
+        return;
       }
+      draftRef.current[field] = description;
+      setContent((prevContent) => ({
+        ...prevContent,
+        [field]: description,
+      }));
+      setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to update policy:", error);
       toast.error("Failed to update policy");
@@ -165,6 +182,10 @@ export default function PoliciesPage() {
   };
 
   const handlePreview = () => {
+    if (!canManagePolicies) {
+      toast.error("You do not have permission to update policies.");
+      return;
+    }
     if (!isRequired(content.userType, "Type of User")) return;
 
     const description = readDescription();
@@ -239,9 +260,15 @@ export default function PoliciesPage() {
           </div>
         </div>
 
-        <Button className="mt-4" onClick={handlePreview}>
-          Preview & Update
-        </Button>
+        {canManagePolicies ? (
+          <Button className="mt-4" onClick={handlePreview}>
+            Preview & Update
+          </Button>
+        ) : (
+          <p className="mt-4 text-sm text-black-7">
+            You can view policies. Edit access is required to publish changes.
+          </p>
+        )}
       </div>
 
       {isModalOpen && (
@@ -249,13 +276,17 @@ export default function PoliciesPage() {
           title={`Preview ${selectedOption}`}
           type="detail"
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => !isUpdating && setIsModalOpen(false)}
         >
           <Modal.Content>
             <div className="updatePreview">{parse(sanitizeHtml(previewContent))}</div>
           </Modal.Content>
           <Modal.Footer>
-            <Button onClick={handleUpdate} isLoading={isUpdating} disabled={isUpdating}>
+            <Button
+              onClick={handleUpdate}
+              isLoading={isUpdating}
+              disabled={isUpdating || !canManagePolicies}
+            >
               Confirm Update
             </Button>
             <Button
