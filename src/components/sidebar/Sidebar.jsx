@@ -17,7 +17,7 @@ import Tutorial from "../../../public/icons/sidebar/Tutorial";
 import Blog from "../../../public/icons/sidebar/Blog";
 import Migration from "../../../public/icons/sidebar/Migration";
 import { useRouter } from "next/router";
-import { clearSession, getUser } from "@/services/api/cookies";
+import { clearSession } from "@/services/api/cookies";
 import { setLoggingOut } from "@/services/api/helper";
 import { toast } from "react-toastify";
 import LoadingAnimation from "../../../public/icons/animated/loading";
@@ -28,6 +28,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Logo from "../../../public/icons/misc/Logo";
 import { canEdit } from "@/utils/helpers";
+import { useSession } from "@/contexts/session/SessionContext";
 
 const COLLAPSED_WIDTH = 80;
 const EXPANDED_WIDTH = 240;
@@ -219,19 +220,14 @@ const allNavItems = navGroups.flatMap((g) => g.items);
 export default function Sidebar({ isCollapsed, setIsCollapsed }) {
   const router = useRouter();
   const pathname = router.pathname;
-  const [isReady, setIsReady] = React.useState(false);
-  const [user, setUser] = React.useState(null);
+  const { user, ready: isReady, clear: clearSessionContext } = useSession();
 
   const sidebarWidth = isCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH;
-
-  React.useEffect(() => {
-    setUser(getUser());
-    setIsReady(true);
-  }, []);
 
   const handleLogout = async () => {
     setLoggingOut(true);
     toast.dismiss();
+    clearSessionContext();
     await clearSession();
     router.replace("/login");
   };

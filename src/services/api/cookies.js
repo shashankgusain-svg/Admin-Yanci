@@ -1,20 +1,15 @@
 import cookies from "js-cookie";
+import {
+  clearVerifiedUser,
+  getVerifiedUser,
+  loadVerifiedSession,
+} from "./sessionStore";
 
 const cookieFlags = {
   path: "/",
   sameSite: "strict",
   secure: process.env.NODE_ENV === "production",
 };
-
-function decodeBase64Url(value) {
-  const padded = value.replace(/-/g, "+").replace(/_/g, "/");
-  const pad = padded.length % 4 === 0 ? "" : "=".repeat(4 - (padded.length % 4));
-  return decodeURIComponent(
-    Array.from(atob(padded + pad))
-      .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
-      .join("")
-  );
-}
 
 export async function clearSession() {
   if (typeof window !== "undefined") {
@@ -26,23 +21,23 @@ export async function clearSession() {
   }
   cookies.remove("token", cookieFlags);
   cookies.remove("user", cookieFlags);
+  clearVerifiedUser();
 }
 
 export const removeToken = () => cookies.remove("token", cookieFlags);
-export const removeUser = () => cookies.remove("user", cookieFlags);
+export const removeUser = () => {
+  cookies.remove("user", cookieFlags);
+  clearVerifiedUser();
+};
 
+/** Token is HttpOnly — browser JS cannot read it. The proxy attaches it. */
 export const getAuthToken = async () => null;
 
-export const getUser = () => {
-  const cookie = cookies.get("user");
-  if (!cookie || !cookie.includes(".")) return null;
+/**
+ * Returns the verified session profile only.
+ * Does not decode/trust the readable `user` cookie payload.
+ */
+export const getUser = () => getVerifiedUser();
 
-  try {
-    const payload = cookie.slice(0, cookie.lastIndexOf("."));
-    const user = JSON.parse(decodeBase64Url(payload));
-    if (!user || typeof user !== "object") return null;
-    return { ...user, isSuperAdmin: user.roleType === "SUPER" };
-  } catch {
-    return null;
-  }
-};
+/** Force a round-trip to /api/auth/me (HMAC-verified). */
+export const refreshUserSession = (options) => loadVerifiedSession(options);

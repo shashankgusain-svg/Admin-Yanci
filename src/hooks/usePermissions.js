@@ -1,24 +1,26 @@
 import React from "react";
 import { canEdit } from "@/utils/helpers";
-import { getUser } from "@/services/api/cookies";
+import { useSession } from "@/contexts/session/SessionContext";
 
 /**
- * Permissions live in a browser cookie, so they're read after mount; reading
- * them during render makes the server and client HTML differ (hydration error).
+ * Permissions come from the verified session (/api/auth/me). Read after mount
+ * so SSR/client HTML stays aligned.
  */
 export function useCanEdit(permissionName) {
+  const { user, ready } = useSession();
   const [allowed, setAllowed] = React.useState(false);
   React.useEffect(() => {
+    if (!ready) {
+      setAllowed(false);
+      return;
+    }
     setAllowed(canEdit(permissionName));
-  }, [permissionName]);
+  }, [permissionName, ready, user]);
   return allowed;
 }
 
 export function useIsSuperAdmin() {
-  const [isSuper, setIsSuper] = React.useState(false);
-  React.useEffect(() => {
-    const user = getUser();
-    setIsSuper(Boolean(user?.isSuperAdmin || user?.roleType === "SUPER"));
-  }, []);
-  return isSuper;
+  const { user, ready } = useSession();
+  if (!ready || !user) return false;
+  return Boolean(user.isSuperAdmin || user.roleType === "SUPER");
 }

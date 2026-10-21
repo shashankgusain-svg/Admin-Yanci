@@ -70,3 +70,41 @@ test("migrations require edit, and support edits do too", () => {
     "home"
   );
 });
+
+test("role-management list is viewable; add/edit admin require edit", () => {
+  const viewer = sub([
+    { permissionName: "Role Management", view: true, edit: false },
+  ]);
+  const editor = sub([
+    { permissionName: "Role Management", view: true, edit: true },
+  ]);
+
+  assert.equal(
+    accessDecision({ pathname: "/role-management", hasToken: true, user: viewer }),
+    "next"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/add-admin",
+      hasToken: true,
+      user: viewer,
+    }),
+    "home"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/edit-admin",
+      hasToken: true,
+      user: viewer,
+    }),
+    "home"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/add-admin",
+      hasToken: true,
+      user: editor,
+    }),
+    "next"
+  );
+});

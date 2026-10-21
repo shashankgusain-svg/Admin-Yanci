@@ -6,7 +6,8 @@ import Head from "next/head";
 import RootLayout from "@/components/layouts/layout";
 import { useRouter } from "next/router";
 import { ToastContainer } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
+import { SessionProvider } from "@/contexts/session/SessionContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,9 +22,9 @@ export default function App({ Component, pageProps }) {
   const shouldUseLayout = router.pathname !== "/login";
 
   return (
-    <>
+    <SessionProvider>
       <Head>
-      <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/favicon.ico" />
         <title>Yanci</title>
       </Head>
       <main className={`${inter.variable} relative`}>
@@ -47,6 +48,6 @@ export default function App({ Component, pageProps }) {
           theme="dark"
         />
       </main>
-    </>
+    </SessionProvider>
   );
 }
