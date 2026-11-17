@@ -30,20 +30,27 @@ test("a signed super admin can open a gated page", () => {
   );
 });
 
-test("a subadmin only reaches routes their permissions allow", () => {
-  const user = sub([{ permissionName: "Home", view: true, edit: false }]);
-
-  assert.equal(accessDecision({ pathname: "/", hasToken: true, user }), "next");
-  assert.equal(
-    accessDecision({ pathname: "/policies", hasToken: true, user }),
-    "no-access"
-  );
+test("dashboard is open to every signed-in admin", () => {
   assert.equal(
     accessDecision({
       pathname: "/",
       hasToken: true,
       user: sub([{ permissionName: "Policies", view: true, edit: false }]),
     }),
+    "next"
+  );
+  assert.equal(
+    accessDecision({ pathname: "/", hasToken: true, user: sub([]) }),
+    "next"
+  );
+});
+
+test("a subadmin only reaches routes their permissions allow", () => {
+  const user = sub([{ permissionName: "Home", view: true, edit: false }]);
+
+  assert.equal(accessDecision({ pathname: "/", hasToken: true, user }), "next");
+  assert.equal(
+    accessDecision({ pathname: "/policies", hasToken: true, user }),
     "no-access"
   );
 });
