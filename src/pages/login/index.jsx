@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { getToken } from "@/services/api/authService";
 import { verifyPassword, verifyEmail } from "@/utils/helpers";
 import { setLoggingOut } from "@/services/api/helper";
+import { useSession } from "@/contexts/session/SessionContext";
 
 export default function Login() {
   const [fields, setFields] = React.useState({
@@ -17,6 +18,7 @@ export default function Login() {
   const [loading, setLoading] = React.useState(false);
 
   const router = useRouter();
+  const { refresh } = useSession();
 
   React.useEffect(() => {
     setLoggingOut(false);
@@ -43,6 +45,8 @@ export default function Login() {
       if (res.status === false) {
         return;
       }
+      // Permissions come from the HMAC-verified /api/auth/me profile, not the cookie blob.
+      await refresh();
       router.replace("/");
     } catch (error) {
       console.error("Error during login:", error);

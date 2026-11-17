@@ -5,10 +5,11 @@ export const protectedRoutes = {
   "/reports": { permissionName: "Reports", requiresEdit: false },
   "/stock": { permissionName: "Stock Management", requiresEdit: false },
   "/notifications": { permissionName: "Notifications", requiresEdit: false },
-  "/role-management": { permissionName: "Role Management", requiresEdit: false },
+  "/role-management": { permissionName: "Role Management", requiresEdit: true },
   "/support": { permissionName: "User Support", requiresEdit: true },
   "/audit-logs": { permissionName: "Audit Logs", requiresEdit: false },
   "/transactions": { permissionName: "Transactions", requiresEdit: false },
+  // Viewers may open the page; publishing requires Policies.edit (enforced in UI + backend).
   "/policies": { permissionName: "Policies", requiresEdit: false },
   "/referrals": { permissionName: "Referrals", requiresEdit: false },
   "/tutorial": { permissionName: "User Support", requiresEdit: false },
@@ -52,7 +53,9 @@ export function accessDecision({ pathname, hasToken, user }) {
   const isEditRoute =
     pathname.includes("/create") ||
     pathname.includes("/edit") ||
-    pathname.includes("/update");
+    pathname.includes("/update") ||
+    pathname.includes("/add-admin") ||
+    pathname.includes("/edit-admin");
 
   if (routeConfig.requiresEdit && isEditRoute && !userPermissions.edit) {
     return "home";

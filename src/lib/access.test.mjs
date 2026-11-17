@@ -30,6 +30,21 @@ test("a signed super admin can open a gated page", () => {
   );
 });
 
+test("dashboard is open to every signed-in admin", () => {
+  assert.equal(
+    accessDecision({
+      pathname: "/",
+      hasToken: true,
+      user: sub([{ permissionName: "Policies", view: true, edit: false }]),
+    }),
+    "next"
+  );
+  assert.equal(
+    accessDecision({ pathname: "/", hasToken: true, user: sub([]) }),
+    "next"
+  );
+});
+
 test("a subadmin only reaches routes their permissions allow", () => {
   const user = sub([{ permissionName: "Home", view: true, edit: false }]);
 
@@ -68,5 +83,43 @@ test("migrations require edit, and support edits do too", () => {
   assert.equal(
     accessDecision({ pathname: "/support/create", hasToken: true, user: viewer }),
     "home"
+  );
+});
+
+test("role-management list is viewable; add/edit admin require edit", () => {
+  const viewer = sub([
+    { permissionName: "Role Management", view: true, edit: false },
+  ]);
+  const editor = sub([
+    { permissionName: "Role Management", view: true, edit: true },
+  ]);
+
+  assert.equal(
+    accessDecision({ pathname: "/role-management", hasToken: true, user: viewer }),
+    "next"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/add-admin",
+      hasToken: true,
+      user: viewer,
+    }),
+    "home"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/edit-admin",
+      hasToken: true,
+      user: viewer,
+    }),
+    "home"
+  );
+  assert.equal(
+    accessDecision({
+      pathname: "/role-management/add-admin",
+      hasToken: true,
+      user: editor,
+    }),
+    "next"
   );
 });

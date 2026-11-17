@@ -1,4 +1,4 @@
-import { upstreamBase } from "@/lib/session.mjs";
+import { readSignedUser, upstreamBase } from "@/lib/session.mjs";
 
 export const config = {
   api: {
@@ -47,7 +47,9 @@ export default async function handler(req, res) {
   }
 
   const token = req.cookies?.token;
-  if (!token) {
+  const sessionUser = await readSignedUser(req.cookies?.user);
+  // Require both the HttpOnly JWT and a verified signed profile for every proxied call.
+  if (!token || !sessionUser) {
     res.status(401).json({ message: "You are not logged in. Please login for accessing this section." });
     return;
   }

@@ -7,20 +7,21 @@ import Button from "../button/Button";
 import { useRouter } from "next/router";
 import { canEdit } from "@/utils/helpers";
 import TradingFeeModal from "../modals/TradingFeeModal";
-import { getUser } from "@/services/api/cookies";
+import { useSession } from "@/contexts/session/SessionContext";
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = router.pathname;
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user, ready } = useSession();
   const [search, setSearch] = useState("");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setUser(getUser());
     setMounted(true);
   }, []);
+
+  const sessionReady = mounted && ready;
 
   const displayName =
     user?.name || user?.fullName || user?.email || "Admin";
@@ -49,7 +50,7 @@ export default function Navbar() {
   };
 
   const showAction = (path, permission) =>
-    mounted && pathname === path && canEdit(permission);
+    sessionReady && pathname === path && canEdit(permission);
 
   return (
     <nav className="navbar flex border-b border-black-5 w-full bg-white sticky top-0 left-0 px-6 z-30">
