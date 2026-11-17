@@ -1,5 +1,26 @@
+import { format, isValid, parseISO } from "date-fns";
 import { getUser } from "@/services/api/cookies";
 import { toast } from "react-toastify";
+
+/** List / chart dates: `Aug 28, 2026` (strips time / ISO zeros). */
+export const formatListDate = (value) => {
+  if (value == null || value === "") return "—";
+
+  let date;
+  if (typeof value === "number") {
+    date = new Date(value);
+  } else if (typeof value === "string" && /^\d+$/.test(value)) {
+    date = new Date(Number(value));
+  } else if (typeof value === "string") {
+    date = parseISO(value);
+    if (!isValid(date)) date = new Date(value);
+  } else {
+    date = new Date(value);
+  }
+
+  if (!isValid(date)) return String(value);
+  return format(date, "MMM d, yyyy");
+};
 
 export const verifyEmail = (email, message = true) => {
   if (email.trim() == "" && !email) {

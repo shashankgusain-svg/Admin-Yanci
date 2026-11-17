@@ -25,7 +25,7 @@ import Button from "@/components/button/Button";
 import ConfirmSensitiveAction from "@/components/modals/ConfirmSensitiveAction";
 import StatusBadge from "@/components/statusBadge/StatusBadge";
 import { useRouter } from "next/router";
-import { formatMetricValue } from "@/utils/helpers";
+import { formatListDate, formatMetricValue } from "@/utils/helpers";
 
 // ── constants ─────────────────────────────────────────────────────────────────
 
@@ -43,7 +43,7 @@ function CustomTooltip({ active, payload, label, isDollar }) {
   const v = Number(payload[0]?.value || 0);
   return (
     <div className="bg-white border border-black-5 rounded-lg shadow-md px-3 py-2 text-sm min-w-[100px]">
-      <p className="text-black-7 text-xs mb-1">{label}</p>
+      <p className="text-black-7 text-xs mb-1">{formatListDate(label)}</p>
       <p className="font-bold text-black-13">
         {isDollar ? "GH₵ " : ""}
         {v.toLocaleString()}
@@ -114,6 +114,7 @@ function ChartCard({ title, dataKey, isDollar, fetchFn }) {
             <XAxis
               dataKey="date"
               tick={{ fontSize: 11, fill: "#9ca3af" }}
+              tickFormatter={formatListDate}
               axisLine={false}
               tickLine={false}
             />
