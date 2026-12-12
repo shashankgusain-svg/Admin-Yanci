@@ -1,6 +1,7 @@
 import "@/globals.css";
-import React from "react";
+import React, { useEffect } from "react";
 import { Inter } from "next/font/google";
+import { installAppCheckFetch } from "@/services/appCheck";
 import "../styles/datepicker.css";
 import Head from "next/head";
 import RootLayout from "@/components/layouts/layout";
@@ -18,6 +19,10 @@ const inter = Inter({
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+
+  useEffect(() => {
+    installAppCheckFetch();
+  }, []);
 
   const shouldUseLayout = router.pathname !== "/login";
 

@@ -1,3 +1,4 @@
+import { applyAppCheckHeader } from "@/lib/appCheckHeader.mjs";
 import { readSignedUser, upstreamBase } from "@/lib/session.mjs";
 
 export const config = {
@@ -62,6 +63,7 @@ export default async function handler(req, res) {
 
   const headers = new Headers();
   headers.set("Authorization", `Bearer ${token}`);
+  applyAppCheckHeader(headers, req.headers);
   if (req.headers["content-type"]) headers.set("Content-Type", req.headers["content-type"]);
   if (req.headers.accept) headers.set("Accept", req.headers.accept);
 
