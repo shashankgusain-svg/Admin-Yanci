@@ -3,14 +3,14 @@
 const ContentSecurityPolicy = [
   "default-src 'self'",
   // Next.js + Jodit need eval/inline; Toast uses inline styles
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://api.investwithyanci.com https://*.s3.us-east-2.amazonaws.com https://s3.us-east-2.amazonaws.com",
+  "img-src 'self' data: blob: https://api.investwithyanci.com https://*.s3.us-east-2.amazonaws.com https://s3.us-east-2.amazonaws.com https://www.google.com https://www.gstatic.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.investwithyanci.com",
+  "connect-src 'self' https://api.investwithyanci.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com https://www.gstatic.com https://recaptchaenterprise.googleapis.com",
   "media-src 'self' blob: https://api.investwithyanci.com https://*.s3.us-east-2.amazonaws.com https://s3.us-east-2.amazonaws.com",
-  // CSD PDF previews + Jodit helpers
-  "frame-src 'self' blob: https://api.investwithyanci.com https://*.s3.us-east-2.amazonaws.com https://s3.us-east-2.amazonaws.com",
+  // CSD PDF previews + Jodit helpers + reCAPTCHA Enterprise
+  "frame-src 'self' blob: https://api.investwithyanci.com https://*.s3.us-east-2.amazonaws.com https://s3.us-east-2.amazonaws.com https://www.google.com https://www.recaptcha.net",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

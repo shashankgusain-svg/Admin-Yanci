@@ -1,3 +1,4 @@
+import { applyAppCheckHeader } from "@/lib/appCheckHeader.mjs";
 import { authCookies, sessionUser, signUser, upstreamBase } from "@/lib/session.mjs";
 
 export default async function handler(req, res) {
@@ -11,9 +12,11 @@ export default async function handler(req, res) {
 
   let upstream;
   try {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    applyAppCheckHeader(headers, req.headers);
     upstream = await fetch(`${upstreamBase()}admin/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(credentials),
     });
   } catch {

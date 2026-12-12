@@ -26,6 +26,10 @@ cp .env.example .env.local
 | `API_URL` | No | Upstream API base URL used by the server proxy. Defaults to `https://api.investwithyanci.com/v1/`. |
 | `NEXT_PUBLIC_API_URL` | No | Same fallback as `API_URL` when `API_URL` is unset. |
 | `SESSION_SECRET` | Yes in production | Secret used to sign the user cookie. At least 32 characters. |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | For App Check | Web API key of the Firebase web app. |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | For App Check | Firebase web app id (`1:…:web:…`). |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | For App Check | Firebase project id. Production is `yanci-f84ab`. |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | For App Check | reCAPTCHA Enterprise site key registered in Firebase App Check. |
 
 Use `.env.local` for machine-specific values. Do not commit secrets. Login sets the API token in an HttpOnly cookie. The browser keeps a signed copy of the admin profile for the sidebar. Route checks accept that profile only when the signature matches `SESSION_SECRET`.
 
